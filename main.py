@@ -3,6 +3,7 @@
 the human it lives with. Writes the line to entry.txt."""
 
 import os
+import shutil
 
 LINE = "She brings a different man home every month and I'm the one who has to sniff them all \u2014 I am not a background check, Sarah."
 
@@ -10,10 +11,13 @@ LINE = "She brings a different man home every month and I'm the one who has to s
 def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    # Clean only the output folder's contents, never the folder itself.
+    # Clean only the output folder's contents, never the folder itself:
+    # files and links are unlinked, subdirectories are removed whole.
     for name in os.listdir(out_dir):
         path = os.path.join(out_dir, name)
-        if os.path.isfile(path) or os.path.islink(path):
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path)
+        else:
             os.unlink(path)
     data = LINE.encode("utf-8")
     if not 1 <= len(LINE) <= 140:
